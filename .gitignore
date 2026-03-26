@@ -10,3 +10,5 @@ build/
 .env
 vector_index/
 .claude/
+.gitignore
+data/
