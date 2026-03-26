@@ -12,7 +12,7 @@ class RAGConfig:
 
     # 模型配置
     embedding_model: str = "BAAI/bge-small-zh-v1.5"  # 嵌入模型名称
-    llm_model: str = "glm-4.7-flash-free"  # LLM模型名称
+    llm_model: str = "MiniMax-M2.7"  # LLM模型名称
 
     # 检索配置
     top_k: int = 3  # 检索返回数量

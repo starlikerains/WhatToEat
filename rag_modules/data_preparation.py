@@ -125,7 +125,10 @@ class DataPreparationModule:
             splits = splitter.split_text(doc.page_content)
 
             for idx, chunk in enumerate(splits):
-                chunk_id = str(uuid.uuid4())
+                # 使用确定性ID，基于parent_id和chunk_index
+                chunk_id = hashlib.md5(
+                    f"{doc.metadata['parent_id']}_{idx}".encode()
+                ).hexdigest()
                 chunk.metadata = {
                     **doc.metadata,
                     "chunk_id": chunk_id,

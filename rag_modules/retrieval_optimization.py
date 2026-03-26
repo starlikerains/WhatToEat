@@ -25,32 +25,41 @@ class RetrievalOptimizationModule:
         """初始化向量检索器和BM25检索器"""
         self._vector_retriever = self._vectorstore.as_retriever(
             search_type="similarity",
-            search_kwargs={"k": 5}
+            search_kwargs={"k": 10}
         )
 
         self._bm25_retriever = BM25Retriever.from_documents(
             self._chunks,
-            k=5
+            k=10
         )
 
-    def _reciprocal_rank_fusion(self, results_list: List[List[Document]], k: int = 60) -> List[Document]:
+    def _reciprocal_rank_fusion(
+        self,
+        results_list: List[List[Document]],
+        k: int = 60,
+        weights: Optional[List[float]] = None
+    ) -> List[Document]:
         """RRF重排算法
 
         Args:
             results_list: 多个检索结果列表
             k: 平滑参数
+            weights: 各检索结果的权重列表，默认为等权重
 
         Returns:
             融合后的文档列表
         """
+        if weights is None:
+            weights = [1.0] * len(results_list)
+
         doc_scores: Dict[str, float] = {}
 
-        for results in results_list:
+        for results, weight in zip(results_list, weights):
             for rank, doc in enumerate(results):
                 doc_id = doc.metadata.get("chunk_id", doc.page_content[:50])
                 if doc_id not in doc_scores:
                     doc_scores[doc_id] = 0.0
-                doc_scores[doc_id] += 1 / (k + rank + 1)
+                doc_scores[doc_id] += weight * (1 / (k + rank + 1))
 
         # 按分数排序
         sorted_docs = sorted(
@@ -81,7 +90,12 @@ class RetrievalOptimizationModule:
         vector_results = self._vector_retriever.invoke(query)
         bm25_results = self._bm25_retriever.invoke(query)
 
-        fused_results = self._reciprocal_rank_fusion([vector_results, bm25_results])
+        # 向量检索权重为1.0，BM25权重为0.3（BM25对中文效果较差，降低权重）
+        fused_results = self._reciprocal_rank_fusion(
+            [vector_results, bm25_results],
+            k=60,
+            weights=[1.0, 0.3]
+        )
 
         return fused_results[:top_k]
 

@@ -32,7 +32,7 @@ class GenerationIntegrationModule:
         if not api_key:
             raise ValueError("DEEPSEEK_API_KEY environment variable not set")
 
-        base_url = os.getenv("LLM_BASE_URL", "https://open.big.cn/v1")
+        base_url = os.getenv("LLM_BASE_URL", "https://api.minimax.chat/v1")
 
         self._llm = ChatOpenAI(
             model=self.model_name,
