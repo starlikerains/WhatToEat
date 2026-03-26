@@ -67,10 +67,10 @@ WhatToEat/
    编辑 `.env` 文件，填入你的 API Key：
    ```
    DEEPSEEK_API_KEY=your_api_key_here
-   LLM_BASE_URL=https://api.minimax.chat/v1
+   LLM_BASE_URL=your_api_base_url
    ```
 
-   支持的 LLM：MiniMax、DeepSeek 等兼容 OpenAI API 格式的大模型
+   支持的 LLM：MiniMax、DeepSeek、OpenAI 等兼容 OpenAI API 格式的大模型
 
 4. **运行程序**
    ```bash
